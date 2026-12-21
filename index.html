@@ -48,6 +48,13 @@ Goal: reach the glowing portal on each map.</pre>
 </div>
 <pre id="hud"></pre>
 <pre id="help">Q/LMB left arm | E/RMB right arm | Space jump | WASD assist | N next map | R respawn</pre>
+<script>
+// Quest immersive launch: offer the VR session as early as possible, before any module loads.
+window.__xrErr=[];
+window.addEventListener('error',e=>window.__xrErr.push(String(e.message)));
+window.addEventListener('unhandledrejection',e=>window.__xrErr.push(String(e.reason&&e.reason.message||e.reason)));
+try{ if(navigator.xr&&navigator.xr.offerSession){ window.__xrOffer=navigator.xr.offerSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']}); window.__xrOffer.catch(function(){}); } }catch(e){ window.__xrErr.push(String(e)); }
+</script>
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 <script type="module" src="./js/main.js"></script>
 </body>

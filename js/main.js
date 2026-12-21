@@ -290,9 +290,11 @@ if (navigator.xr && navigator.xr.isSessionSupported) navigator.xr.isSessionSuppo
 
 game.renderer.setAnimationLoop((ms) => game.frame(ms));
 // Quest immersive apps launch straight into VR: the headset hands us a session via offerSession().
-if (navigator.xr && navigator.xr.offerSession) {
+if (window.__xrOffer) {
+  window.__xrOffer.then((s) => { woke = true; return game.beginSession(s); })
+    .catch((e) => { try { game.captions.say('ERR: ' + String(e && e.message || e).slice(0, 60), 20, 0); } catch (_) {} });
+} else if (navigator.xr && navigator.xr.offerSession) {
   navigator.xr.offerSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] })
-    .then((s) => { woke = true; return game.beginSession(s); })
-    .catch(() => {});
+    .then((s) => { woke = true; return game.beginSession(s); }).catch(() => {});
 }
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !location.search.includes('nosw')) navigator.serviceWorker.register('./sw.js').catch(() => {});
