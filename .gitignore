@@ -1,0 +1,6 @@
+tools/
+dist/
+apk-out/
+node_modules/
+*.zip
+

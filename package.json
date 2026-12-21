@@ -1,0 +1,12 @@
+{
+  "name": "thursday-vr-project",
+  "version": "0.0.7",
+  "description": "Unfinished-build horror VR game with Gorilla-Tag style arm locomotion (WebXR + three.js)",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node scripts/serve.mjs 8080",
+    "verify": "node scripts/verify.mjs",
+    "test": "node test/smoke.mjs"
+  }
+}
