@@ -135,6 +135,15 @@ class Game {
     await this.audio.start();
     if (!navigator.xr) { alert('WebXR not available in this browser. Use Quest Browser / a WebXR-capable browser over https or localhost.'); return; }
     const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] });
+    await this.beginSession(session);
+  }
+  /** Used both by the ENTER VR button and by Quest "immersive app" launch (offerSession). */
+  async beginSession(session) {
+    if (this.renderer.xr.isPresenting) return;
+    // Audio needs a user gesture: retry on the first controller press inside VR.
+    const wakeAudio = () => this.audio.start().then(() => this.audio.setScene(this.mapB.meta.music)).catch(() => {});
+    session.addEventListener('selectstart', wakeAudio); session.addEventListener('squeezestart', wakeAudio);
+    this.audio.start().catch(() => {});
     await this.renderer.xr.setSession(session);
     this.state = 'play'; this.desk.enabled = false; this.overlay.mesh.visible = true; this.audio.setScene(this.mapB.meta.music);
     $('boot').style.display = 'none'; $('hud').style.display = 'none'; $('help').style.display = 'none';
@@ -152,6 +161,15 @@ class Game {
   }
 
   frame(ms) {
+    try { this._frame(ms); }
+    catch (e) {
+      const msg = String(e && e.message || e).slice(0, 60);
+      if (msg !== this._lastErr) { this._lastErr = msg; console.error('frame error', e); this.captions.say('ERR: ' + msg, 20, this.t || 0); }
+      try { this.renderer.xr.isPresenting ? this.renderer.render(this.scene, this.camera) : this.post.render(this.scene, this.camera); } catch (e2) {}
+    }
+  }
+
+  _frame(ms) {
     const t = ms / 1000, dt = Math.min(0.05, t - this.last || 0.016); this.last = t; this.t = t; U.uTime.value = t;
     const inXR = this.renderer.xr.isPresenting;
     this.frames++; this.fpsT += dt; if (this.fpsT > 0.5) { this.fps = Math.round(this.frames / this.fpsT); this.frames = 0; this.fpsT = 0; }
@@ -271,4 +289,10 @@ $('btnVR').addEventListener('click', () => game.enterVR().catch((e) => alert('Co
 if (navigator.xr && navigator.xr.isSessionSupported) navigator.xr.isSessionSupported('immersive-vr').then((ok) => { $('btnVR').textContent = ok ? 'ENTER VR' : 'ENTER VR (not detected)'; }).catch(() => {});
 
 game.renderer.setAnimationLoop((ms) => game.frame(ms));
+// Quest immersive apps launch straight into VR: the headset hands us a session via offerSession().
+if (navigator.xr && navigator.xr.offerSession) {
+  navigator.xr.offerSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] })
+    .then((s) => { woke = true; return game.beginSession(s); })
+    .catch(() => {});
+}
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !location.search.includes('nosw')) navigator.serviceWorker.register('./sw.js').catch(() => {});

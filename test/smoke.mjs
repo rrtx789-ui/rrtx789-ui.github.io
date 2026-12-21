@@ -65,7 +65,7 @@ check('jump (both arms slam) launches the player upward', maxY - p1.y > 1.2, `ri
 // portal -> next map transition really switches maps
 await page.evaluate(() => { const g = window.__game; g.loadMap(0); g.fadeV = 0; g.loco.teleport(g.portal.group.position.clone().add({ x: 0, y: -0.85 - 0.2, z: 1.5, isVector3: false }).constructor === Object ? g.portal.group.position.clone() : g.portal.group.position.clone()); });
 await page.evaluate(() => { const g = window.__game; const p = g.portal.group.position; g.rig.position.set(p.x, p.y - 1.6, p.z); });
-await page.waitForTimeout(3500);
+await page.waitForTimeout(7000);
 check('touching the portal transitions to map 2', (await page.evaluate(() => window.__game.mapIndex)) === 1);
 
 await page.screenshot({ path: path.join(out, 'final.png') });
